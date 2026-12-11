@@ -62,7 +62,7 @@ export default function CameraCapture({ onCapture }) {
 
   if (status === 'error') {
     return (
-      <div className="flex flex-col items-center rounded-2xl bg-stone-100 px-6 py-12 text-center" role="alert">
+      <div className="flex flex-col items-center rounded-lg bg-stone-100 px-6 py-12 text-center" role="alert">
         <CameraOff className="h-10 w-10 text-stone-500" aria-hidden="true" />
         <p className="mt-4 max-w-sm font-medium text-stone-800">{error}</p>
         <Button variant="secondary" className="mt-5" onClick={start}><RefreshCw className="h-4 w-4" aria-hidden="true" /> Try again</Button>
@@ -72,10 +72,10 @@ export default function CameraCapture({ onCapture }) {
 
   return (
     <div>
-      <div className="relative overflow-hidden rounded-2xl bg-stone-900">
+      <div className="relative overflow-hidden rounded-lg bg-stone-900">
         <video ref={videoRef} playsInline muted className="aspect-[4/3] w-full object-cover" aria-label="Camera preview" />
         {status === 'starting' && <p className="absolute inset-0 grid place-items-center text-white/80">Starting camera…</p>}
-        <div className="pointer-events-none absolute inset-8 rounded-2xl border-2 border-dashed border-white/60" aria-hidden="true" />
+        <div className="pointer-events-none absolute inset-8 rounded-lg border-2 border-dashed border-white/60" aria-hidden="true" />
       </div>
       <p className="mt-3 text-center text-sm text-stone-600">Fill the frame with one leaf or fruit.</p>
       <Button className="mt-4 w-full text-lg" onClick={capture} disabled={status !== 'ready'}>

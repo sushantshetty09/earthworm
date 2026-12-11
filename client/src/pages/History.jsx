@@ -59,7 +59,7 @@ export default function History() {
         action={<ButtonLink to="/scan"><ScanLine className="h-5 w-5" aria-hidden="true" /> New scan</ButtonLink>} />
 
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div className="flex gap-1 overflow-x-auto rounded-2xl bg-white p-1 shadow-soft ring-1 ring-stone-900/5" role="group" aria-label="Filter by result">
+        <div className="flex gap-1 overflow-x-auto rounded-lg bg-white p-1 border border-stone-200" role="group" aria-label="Filter by result">
           {STATUS_FILTERS.map((f) => (
             <button key={f.value} type="button" aria-pressed={status === f.value} onClick={() => update({ status: f.value })}
               className={`min-h-[44px] whitespace-nowrap rounded-xl px-4 font-semibold transition ${status === f.value ? 'bg-forest-700 text-white' : 'text-stone-600 hover:bg-stone-100'}`}>
@@ -91,7 +91,7 @@ export default function History() {
         )
       ) : (
         <>
-          <div className={`grid gap-5 sm:grid-cols-2 lg:grid-cols-3 ${loading ? 'opacity-60' : ''}`}>
+          <div className={`grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 ${loading ? 'opacity-60' : ''}`}>
             {data.items.map((scan) => <ScanCard key={scan.id} scan={scan} onDelete={setToDelete} />)}
           </div>
           {meta.totalPages > 1 && (

@@ -10,20 +10,15 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function AuthShell({ title, subtitle, children, footer }) {
   return (
-    <div className="grid min-h-screen lg:grid-cols-2">
+    <div className="grid min-h-screen lg:grid-cols-[1fr_1.1fr]">
       <WakeBanner />
-      <div className="relative hidden overflow-hidden lg:block">
-        <img src="/img3.jpeg" alt="" className="absolute inset-0 h-full w-full object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-t from-forest-900/90 via-forest-900/30 to-transparent" />
-        <div className="absolute bottom-0 p-12 text-white">
-          <p className="font-display text-3xl font-bold leading-tight">Healthy crops start<br />with an early check.</p>
-          <p className="mt-3 max-w-md text-forest-100">Take a photo of a leaf or fruit. EARTHWORM tells you what is wrong and what to do next.</p>
-        </div>
+      <div className="relative hidden p-4 lg:block">
+        <img src="/img3.jpeg" alt="" className="h-full w-full rounded-lg object-cover" />
       </div>
-      <main className="flex items-center justify-center px-4 py-10">
-        <div className="w-full max-w-md animate-fade-up">
+      <main className="flex items-start justify-center px-4 py-8 sm:items-center sm:py-12">
+        <div className="w-full max-w-sm">
           <Link to="/" aria-label="EARTHWORM home"><Logo /></Link>
-          <h1 className="mt-10 font-display text-3xl font-bold text-stone-900">{title}</h1>
+          <h1 className="mt-10 font-display text-3xl font-semibold text-stone-900 sm:text-4xl">{title}</h1>
           <p className="mt-2 text-stone-600">{subtitle}</p>
           <div className="mt-8">{children}</div>
           <p className="mt-8 text-center text-stone-600">{footer}</p>
@@ -84,7 +79,7 @@ export function Login() {
   );
 
   return (
-    <AuthShell title="Welcome back" subtitle="Log in to scan your crops and see your history."
+    <AuthShell title="Log in" subtitle="Good to see you again."
       footer={<>New here? <Link to="/register" className="font-semibold text-forest-700 underline-offset-4 hover:underline">Create an account</Link></>}>
       <form onSubmit={form.onSubmit} className="space-y-5" noValidate>
         <FormError message={form.formError} />
@@ -113,7 +108,7 @@ export function Register() {
   );
 
   return (
-    <AuthShell title="Create your account" subtitle="Only your name, email and a password. Nothing else."
+    <AuthShell title="Create an account" subtitle="We only need your name, an email and a password."
       footer={<>Already have an account? <Link to="/login" className="font-semibold text-forest-700 underline-offset-4 hover:underline">Log in</Link></>}>
       <form onSubmit={form.onSubmit} className="space-y-5" noValidate>
         <FormError message={form.formError} />

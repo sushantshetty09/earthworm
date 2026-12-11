@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Activity, Bug, Leaf, ScanLine, Sprout } from 'lucide-react';
+import { ScanLine, Sprout } from 'lucide-react';
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import ScanCard from '../components/ScanCard.jsx';
 import { ButtonLink, Card, EmptyState, ErrorState, PageTitle, Skeleton } from '../components/ui.jsx';
@@ -10,24 +10,25 @@ import { shortDay } from '../lib/format.js';
 const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 const COLORS = { total: '#166534', diseased: '#dc2626', healthy: '#16a34a', grid: '#e7e5e4', axis: '#78716c' };
 
-function StatCard({ icon: Icon, label, value, tone, note }) {
+/** One cell of the stats strip. A coloured dot, not an icon tile, marks the meaning. */
+function Stat({ label, value, dot, note }) {
   return (
-    <Card className="p-5">
-      <div className="flex items-center justify-between">
-        <p className="font-medium text-stone-600">{label}</p>
-        <span className={`grid h-10 w-10 place-items-center rounded-xl ${tone}`}><Icon className="h-5 w-5" aria-hidden="true" /></span>
-      </div>
-      <p className="mt-3 font-display text-4xl font-bold text-stone-900">{value}</p>
-      {note && <p className="mt-1 truncate text-sm text-stone-500">{note}</p>}
-    </Card>
+    <div className="px-4 py-4 sm:px-5 sm:py-5">
+      <p className="flex items-center gap-2 text-sm font-medium text-stone-600">
+        {dot && <span className={`h-2 w-2 rounded-full ${dot}`} aria-hidden="true" />}
+        {label}
+      </p>
+      <p className="mt-2 font-display text-3xl font-semibold tabular-nums text-stone-900 sm:text-4xl">{value}</p>
+      {note && <p className="mt-1 truncate text-sm text-stone-500" title={note}>{note}</p>}
+    </div>
   );
 }
 
 function ChartCard({ title, children, action }) {
   return (
     <Card className="p-5">
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="font-display text-lg font-semibold text-stone-900">{title}</h2>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <h2 className="font-display text-xl font-semibold text-stone-900">{title}</h2>
         {action}
       </div>
       <div className="h-64">{children}</div>
@@ -40,7 +41,7 @@ const tooltipStyle = { borderRadius: 12, border: '1px solid #e7e5e4', boxShadow:
 function DashboardSkeleton() {
   return (
     <div className="space-y-6" aria-busy="true">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-32" />)}</div>
+      <Skeleton className="h-32" />
       <div className="grid gap-6 lg:grid-cols-2"><Skeleton className="h-80" /><Skeleton className="h-80" /></div>
     </div>
   );
@@ -53,7 +54,7 @@ export default function Dashboard() {
   const firstName = user?.name?.split(' ')[0];
 
   const header = (
-    <PageTitle title={`Hello, ${firstName}`} subtitle="Here is how your crops are doing."
+    <PageTitle title={`Hi ${firstName}`} subtitle="A summary of everything you have checked so far."
       action={<ButtonLink to="/scan"><ScanLine className="h-5 w-5" aria-hidden="true" /> New scan</ButtonLink>} />
   );
 
@@ -74,13 +75,12 @@ export default function Dashboard() {
   return (
     <div className="space-y-6">
       {header}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard icon={Activity} label="Total scans" value={data.total} tone="bg-forest-100 text-forest-800" note={data.uncertain ? `${data.uncertain} not sure` : 'All time'} />
-        <StatCard icon={Leaf} label="Healthy" value={data.healthy} tone="bg-green-100 text-green-700" />
-        <StatCard icon={Bug} label="Diseased" value={data.diseased} tone="bg-red-100 text-red-700" />
-        <StatCard icon={Sprout} label="Most common disease" value={data.mostCommonDisease?.count ?? 0} tone="bg-earth-100 text-earth-600"
-          note={data.mostCommonDisease?.name || 'None found yet'} />
-      </div>
+      <Card className="grid grid-cols-2 divide-stone-200 lg:grid-cols-4 lg:divide-x [&>*:nth-child(-n+2)]:border-b [&>*:nth-child(-n+2)]:border-stone-200 lg:[&>*:nth-child(-n+2)]:border-b-0 [&>*:nth-child(odd)]:border-r [&>*:nth-child(odd)]:border-stone-200 lg:[&>*:nth-child(odd)]:border-r-0">
+        <Stat label="Total scans" value={data.total} note={data.uncertain ? `${data.uncertain} unclear photo${data.uncertain === 1 ? '' : 's'}` : 'All time'} />
+        <Stat label="Healthy" value={data.healthy} dot="bg-green-600" />
+        <Stat label="Diseased" value={data.diseased} dot="bg-red-600" />
+        <Stat label="Seen most" value={data.mostCommonDisease?.count ?? 0} dot="bg-earth-500" note={data.mostCommonDisease?.name || 'No disease found yet'} />
+      </Card>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <ChartCard title="Scans over time"
@@ -88,7 +88,7 @@ export default function Dashboard() {
             <div className="flex rounded-xl bg-stone-100 p-1" role="group" aria-label="Time range">
               {[7, 30].map((d) => (
                 <button key={d} type="button" aria-pressed={days === d} onClick={() => setDays(d)}
-                  className={`min-h-[36px] rounded-lg px-3 text-sm font-semibold ${days === d ? 'bg-white text-forest-800 shadow-soft' : 'text-stone-600'}`}>
+                  className={`min-h-[36px] whitespace-nowrap rounded-md px-3 text-sm font-semibold ${days === d ? 'bg-white text-forest-800 shadow-sm' : 'text-stone-600'}`}>
                   {d} days
                 </button>
               ))}
@@ -131,10 +131,10 @@ export default function Dashboard() {
 
       <section aria-labelledby="recent-title">
         <div className="mb-4 flex items-center justify-between">
-          <h2 id="recent-title" className="font-display text-xl font-semibold text-stone-900">Recent scans</h2>
+          <h2 id="recent-title" className="font-display text-2xl font-semibold text-stone-900">Recent scans</h2>
           <ButtonLink to="/history" variant="ghost">See all</ButtonLink>
         </div>
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-5">
           {data.recent.map((scan) => <ScanCard key={scan.id} scan={scan} />)}
         </div>
       </section>

@@ -55,11 +55,11 @@ function GuidanceTabs({ scan }) {
   return (
     <Card className="p-4 sm:p-6">
       {tabs.length > 1 && (
-        <div role="tablist" aria-label="Guidance" className="mb-5 flex gap-1 overflow-x-auto rounded-2xl bg-stone-100 p-1">
+        <div role="tablist" aria-label="Guidance" className="mb-5 flex overflow-x-auto border-b border-stone-200">
           {tabs.map(({ id, label, icon: Icon }) => (
             <button key={id} type="button" role="tab" aria-selected={active === id} onClick={() => setActive(id)}
-              className={`flex min-h-[44px] flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3 font-semibold transition ${active === id ? 'bg-white text-forest-800 shadow-soft' : 'text-stone-600 hover:text-stone-900'}`}>
-              <Icon className="h-4 w-4" aria-hidden="true" />{label}
+              className={`-mb-px flex min-h-[44px] flex-1 items-center justify-center gap-2 whitespace-nowrap border-b-2 px-1 text-[15px] font-semibold transition sm:flex-none sm:px-3 sm:text-base ${active === id ? 'border-forest-700 text-forest-800' : 'border-transparent text-stone-500 hover:text-stone-900'}`}>
+              <Icon className="hidden h-4 w-4 sm:block" aria-hidden="true" />{label}
             </button>
           ))}
         </div>
@@ -112,18 +112,18 @@ export default function ScanResult() {
   const uncertain = scan.status === 'uncertain';
 
   return (
-    <div className="animate-fade-up">
+    <div>
       <button type="button" onClick={() => navigate(-1)} className="mb-4 inline-flex min-h-[44px] items-center gap-2 rounded-xl px-2 font-medium text-stone-600 hover:text-stone-900">
         <ArrowLeft className="h-5 w-5" aria-hidden="true" /> Back
       </button>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1.1fr]">
         <div className="lg:sticky lg:top-24 lg:self-start">
-          <img src={scan.imageUrl} alt={`Scanned ${scan.crop}`} className="aspect-[4/3] w-full rounded-2xl bg-stone-100 object-cover shadow-soft" />
+          <img src={scan.imageUrl} alt={`Scanned ${scan.crop}`} className="aspect-[4/3] w-full rounded-lg bg-stone-100 object-cover" />
           <p className="mt-2 text-sm text-stone-500">Scanned on {formatDateTime(scan.createdAt)}</p>
         </div>
 
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           <Card className="p-5 sm:p-6">
             <div className="flex flex-wrap items-center gap-2">
               <StatusBadge status={scan.status} />
@@ -162,7 +162,7 @@ export default function ScanResult() {
             <GuidanceTabs scan={scan} />
           )}
 
-          <p className="flex gap-3 rounded-2xl bg-earth-50 p-4 text-sm text-earth-800 ring-1 ring-earth-200/60">
+          <p className="flex gap-3 border-l-4 border-earth-400 py-1 pl-4 text-sm text-stone-700">
             <Info className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
             This advice is general and made by AI. For severe cases, please talk to your local agricultural officer before using any chemical.
           </p>

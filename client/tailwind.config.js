@@ -12,7 +12,7 @@ export default {
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
-        display: ['Poppins', 'Inter', 'system-ui', 'sans-serif'],
+        display: ['Fraunces', 'Georgia', 'serif'],
       },
       boxShadow: {
         soft: '0 1px 2px rgba(41, 37, 36, 0.05), 0 8px 24px -12px rgba(41, 37, 36, 0.18)',

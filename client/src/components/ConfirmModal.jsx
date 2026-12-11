@@ -19,7 +19,7 @@ export default function ConfirmModal({ open, title, text, confirmLabel = 'Delete
         e.preventDefault();
         if (!loading) onCancel();
       }}
-      className="w-[min(92vw,26rem)] rounded-2xl p-0 shadow-lift backdrop:bg-stone-900/50 backdrop:backdrop-blur-sm"
+      className="w-[min(92vw,26rem)] rounded-lg p-0 shadow-lift backdrop:bg-stone-900/50 backdrop:backdrop-blur-sm"
       aria-labelledby="confirm-title"
     >
       <div className="p-6">

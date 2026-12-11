@@ -27,7 +27,7 @@ export default function Logo({ className = '', light = false }) {
   return (
     <span className={`inline-flex items-center gap-2 ${className}`}>
       <LogoMark />
-      <span className={`font-display text-xl font-extrabold tracking-[0.08em] ${light ? 'text-white' : 'text-forest-700'}`}>
+      <span className={`font-sans text-xl font-extrabold tracking-[0.06em] ${light ? 'text-white' : 'text-forest-700'}`}>
         EARTH<span className={light ? 'text-forest-300' : 'text-earth-500'}>WORM</span>
       </span>
     </span>
