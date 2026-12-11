@@ -2,7 +2,9 @@ import axios from 'axios';
 import { trackRequest } from './wakeStore.js';
 
 export const TOKEN_KEY = 'earthworm_token';
-const baseURL = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/$/, '');
+// Accept the backend URL with or without the trailing /api (e.g. https://x.onrender.com or https://x.onrender.com/api).
+const rawApiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:5000').trim().replace(/\/+$/, '');
+const baseURL = rawApiUrl.endsWith('/api') ? rawApiUrl : `${rawApiUrl}/api`;
 
 export const api = axios.create({
   baseURL,

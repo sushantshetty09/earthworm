@@ -86,7 +86,7 @@ The server refuses to start, with a clear message, if a required variable is mis
 
 | Name | Notes |
 | --- | --- |
-| `VITE_API_URL` | Backend URL **including `/api`**, e.g. `https://earthworm-api.onrender.com/api` |
+| `VITE_API_URL` | Backend URL, e.g. `https://earthworm-api.onrender.com` (adding `/api` at the end is optional) |
 
 ---
 

@@ -7,7 +7,8 @@ const SHUTDOWN_TIMEOUT_MS = 10000;
 
 async function start() {
   await connectDB(env.MONGODB_URI);
-  const server = createApp().listen(env.PORT, () => logger.info(`EARTHWORM API listening on port ${env.PORT}`));
+  // Bind to all interfaces so Render's router can reach the process.
+  const server = createApp().listen(env.PORT, '0.0.0.0', () => logger.info(`EARTHWORM API listening on 0.0.0.0:${env.PORT}`));
 
   // Graceful shutdown: stop accepting requests, finish in-flight ones, close the DB.
   const shutdown = (signal) => {

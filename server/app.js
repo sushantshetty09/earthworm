@@ -4,6 +4,7 @@ import cors from 'cors';
 import compression from 'compression';
 import morgan from 'morgan';
 import mongoose from 'mongoose';
+import { logger } from './utils/logger.js';
 import { env } from './config/env.js';
 import authRoutes from './routes/auth.routes.js';
 import scanRoutes from './routes/scan.routes.js';
@@ -23,6 +24,7 @@ export function createApp() {
       origin(origin, cb) {
         // Allow non-browser tools (no Origin header) and configured frontends.
         if (!origin || env.clientOrigins.includes(origin.replace(/\/$/, ''))) return cb(null, true);
+        logger.warn(`Blocked CORS request from ${origin}. Add it to CLIENT_URL to allow it.`);
         return cb(new Error(`Not allowed by CORS: ${origin}`));
       },
       methods: ['GET', 'POST', 'DELETE', 'OPTIONS'],
