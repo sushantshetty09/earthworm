@@ -75,8 +75,8 @@ npm test
 | `GEMINI_API_KEY` | one AI key required | Free |
 | `OPENROUTER_API_KEY` | optional | Free fallback |
 | `AI_PROVIDER` | no | `gemini` (default) or `openrouter`: which one to try first |
-| `GEMINI_MODEL` | no | Default `gemini-2.5-flash`. Change it if Google renames models. |
-| `OPENROUTER_MODEL` | no | Default `google/gemma-3-27b-it:free` |
+| `GEMINI_MODEL` | no | Default `gemini-3.5-flash-lite`. Change it if Google renames models. |
+| `OPENROUTER_MODEL` | no | Default `meta/muse-ember-1.1:free` |
 | `AI_TIMEOUT_MS` | no | Default 45000 |
 | `PORT`, `NODE_ENV` | no | Render sets `PORT` automatically |
 

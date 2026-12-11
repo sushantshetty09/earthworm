@@ -24,9 +24,9 @@ const schema = z
     // Free AI providers. At least one key is required.
     AI_PROVIDER: z.enum(['gemini', 'openrouter']).default('gemini'),
     GEMINI_API_KEY: z.string().optional(),
-    GEMINI_MODEL: z.string().default('gemini-2.5-flash'),
+    GEMINI_MODEL: z.string().default('gemini-3.5-flash-lite'),
     OPENROUTER_API_KEY: z.string().optional(),
-    OPENROUTER_MODEL: z.string().default('google/gemma-3-27b-it:free'),
+    OPENROUTER_MODEL: z.string().default('meta/muse-ember-1.1:free'),
     AI_TIMEOUT_MS: z.coerce.number().int().positive().default(45000),
   })
   .refine((v) => isTest || v.GEMINI_API_KEY || v.OPENROUTER_API_KEY, {
