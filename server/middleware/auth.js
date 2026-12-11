@@ -1,17 +1,28 @@
 import jwt from 'jsonwebtoken';
-import User from '../models/User.js';
+import { env } from '../config/env.js';
+import { User } from '../models/User.js';
+import { ApiError } from '../utils/ApiError.js';
+import { asyncHandler } from '../utils/asyncHandler.js';
 
-export const protect = async (req, res, next) => {
+const TOKEN_EXPIRY = '7d';
+
+export const signToken = (userId) => jwt.sign({ sub: userId }, env.JWT_SECRET, { expiresIn: TOKEN_EXPIRY });
+
+/** Requires a valid "Authorization: Bearer <token>" header and loads req.user. */
+export const requireAuth = asyncHandler(async (req, _res, next) => {
+  const header = req.headers.authorization || '';
+  const [scheme, token] = header.split(' ');
+  if (scheme !== 'Bearer' || !token) throw new ApiError(401, 'Please log in to continue.');
+
+  let payload;
   try {
-    const token = req.headers.authorization?.split(' ')[1];
-    if (!token) return res.status(401).json({ message: 'Not authorized' });
-
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = await User.findById(decoded.id).select('-password');
-    if (!req.user) return res.status(401).json({ message: 'User not found' });
-
-    next();
+    payload = jwt.verify(token, env.JWT_SECRET);
   } catch {
-    res.status(401).json({ message: 'Token invalid or expired' });
+    throw new ApiError(401, 'Your session has expired. Please log in again.');
   }
-};
+
+  const user = await User.findById(payload.sub);
+  if (!user) throw new ApiError(401, 'Account not found. Please log in again.');
+  req.user = user;
+  next();
+});

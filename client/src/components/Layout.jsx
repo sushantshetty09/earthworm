@@ -1,173 +1,85 @@
-import { useState, useEffect } from "react";
-import { Outlet, NavLink, useNavigate, useLocation } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
-import Badge from "./ui/Badge";
+import { useEffect } from 'react';
+import { NavLink, Outlet, Link, useLocation } from 'react-router-dom';
+import { LayoutDashboard, ScanLine, History, LogOut, Loader2 } from 'lucide-react';
+import Logo from './Logo.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
+import { useServerWaking } from '../api/wakeStore.js';
 
-const navItems = [
-  { to: "/", label: "Dashboard", icon: "⊞", exact: true },
-  { to: "/chat", label: "AI Assistant", badge: "AI" },
-  { to: "/advisor", label: "Planting Advisor", badge: "AI" },
-  { to: "/disease", label: "Disease Detector", badge: "AI" },
-  { to: "/prices", label: "Mandi Prices", icon: "₹" },
-  { to: "/weather", label: "Weather Advisor", badge: "AI" },
-  { to: "/add-crop", label: "Add Crop", icon: "+" },
+const LINKS = [
+  { to: '/scan', label: 'New Scan', icon: ScanLine },
+  { to: '/history', label: 'History', icon: History },
+  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
 ];
 
-const MenuIcon = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <line x1="3" y1="6" x2="21" y2="6" />
-    <line x1="3" y1="12" x2="21" y2="12" />
-    <line x1="3" y1="18" x2="21" y2="18" />
-  </svg>
-);
-
-const CloseIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <line x1="18" y1="6" x2="6" y2="18" />
-    <line x1="6" y1="6" x2="18" y2="18" />
-  </svg>
-);
-
-const Logo = () => (
-  <div className="flex items-center gap-2">
-    <div className="w-8 h-8 bg-green-500 rounded-tl-full rounded-tr-full rounded-br-full flex items-center justify-center text-white text-sm">
-      🌿
+export function WakeBanner() {
+  const waking = useServerWaking();
+  if (!waking) return null;
+  return (
+    <div role="status" className="fixed inset-x-0 top-0 z-50 flex items-center justify-center gap-2 bg-earth-600 px-4 py-2 text-center text-sm font-medium text-white">
+      <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />
+      Waking up the server, this can take up to a minute…
     </div>
-    <span className="font-serif text-xl text-green-700 font-medium">
-      FarmSense AI
-    </span>
-  </div>
-);
-
-// Shared nav list — used by both the desktop sidebar and the mobile drawer,
-// so the two never drift out of sync with each other again.
-const NavList = ({ onNavigate }) => (
-  <nav className="flex flex-col gap-1 flex-1">
-    {navItems.map(({ to, label, icon, badge, exact }) => (
-      <NavLink
-        key={to}
-        to={to}
-        end={exact}
-        onClick={onNavigate}
-        className={({ isActive }) =>
-          `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${
-            isActive
-              ? "bg-green-50 text-green-800 font-medium"
-              : "text-gray-500 hover:bg-gray-50 hover:text-gray-800"
-          }`
-        }
-      >
-        <span className="text-base">{icon}</span>
-        <span className="flex-1">{label}</span>
-        {badge && <Badge tone="teal">{badge}</Badge>}
-      </NavLink>
-    ))}
-  </nav>
-);
-
-const UserPanel = ({ user, onLogout }) => (
-  <div className="mt-auto">
-    <div className="bg-green-50 rounded-xl p-3 mb-3">
-      <div className="text-sm font-medium text-green-800">{user?.name}</div>
-      <div className="text-xs text-gray-500 mt-0.5">
-        {user?.location?.district}, {user?.location?.state}
-      </div>
-      {user?.farmSize && (
-        <div className="text-xs text-gray-400">{user.farmSize} acres</div>
-      )}
-    </div>
-    <button
-      onClick={onLogout}
-      className="w-full text-xs text-gray-400 hover:text-red-500 text-left px-3 py-2 transition-colors"
-    >
-      Sign out
-    </button>
-  </div>
-);
+  );
+}
 
 export default function Layout() {
   const { user, logout } = useAuth();
-  const navigate = useNavigate();
-  const location = useLocation();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { pathname } = useLocation();
 
-  const handleLogout = () => {
-    logout();
-    navigate("/login");
-  };
-
-  // Close the mobile drawer whenever the route changes (covers the normal
-  // nav-link-click case too, but also back/forward navigation etc.)
+  // Each new page starts at the top (React Router keeps the old scroll position).
   useEffect(() => {
-    setSidebarOpen(false);
-  }, [location.pathname]);
-
-  // Close on Escape while open
-  useEffect(() => {
-    if (!sidebarOpen) return;
-    const onKeyDown = (e) => e.key === "Escape" && setSidebarOpen(false);
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [sidebarOpen]);
+    window.scrollTo(0, 0);
+  }, [pathname]);
 
   return (
-    <div className="flex h-screen bg-gray-50 font-sans">
-
-      {/* Sidebar — desktop only */}
-      <aside className="hidden md:flex flex-col w-56 bg-white border-r border-gray-100 py-6 px-4 shrink-0">
-        <div className="mb-8">
-          <Logo />
+    <div className="min-h-screen pb-24 md:pb-0">
+      <WakeBanner />
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2">
+        Skip to content
+      </a>
+      <header className="sticky top-0 z-30 border-b border-stone-200/70 bg-cream/85 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
+          <Link to="/dashboard" aria-label="EARTHWORM home"><Logo /></Link>
+          <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+            {LINKS.map(({ to, label, icon: Icon }) => (
+              <NavLink key={to} to={to}
+                className={({ isActive }) => `flex min-h-[44px] items-center gap-2 rounded-xl px-4 font-medium transition ${isActive ? 'bg-forest-700 text-white' : 'text-stone-700 hover:bg-forest-50'}`}>
+                <Icon className="h-5 w-5" aria-hidden="true" />{label}
+              </NavLink>
+            ))}
+          </nav>
+          <div className="flex items-center gap-2">
+            <span className="hidden text-sm text-stone-600 lg:inline">Hi, {user?.name?.split(' ')[0]}</span>
+            <button type="button" onClick={logout}
+              className="flex min-h-[44px] items-center gap-2 rounded-xl px-3 text-stone-700 transition hover:bg-stone-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-forest-600">
+              <LogOut className="h-5 w-5" aria-hidden="true" /><span className="hidden sm:inline">Log out</span>
+            </button>
+          </div>
         </div>
-        <NavList />
-        <UserPanel user={user} onLogout={handleLogout} />
-      </aside>
+      </header>
 
-      {/* Top bar — mobile only */}
-      <div className="md:hidden fixed top-0 left-0 right-0 h-14 bg-white border-b border-gray-100 z-30 flex items-center justify-between px-4">
-        <Logo />
-        <button
-          onClick={() => setSidebarOpen(true)}
-          aria-label="Open menu"
-          className="text-gray-500 hover:text-gray-800 p-1"
-        >
-          <MenuIcon />
-        </button>
-      </div>
-
-      {/* Backdrop — mobile only, sits behind the drawer, fades with it */}
-      <div
-        onClick={() => setSidebarOpen(false)}
-        aria-hidden="true"
-        className={`md:hidden fixed inset-0 bg-black/40 z-40 transition-opacity duration-300 ${
-          sidebarOpen ? "opacity-100" : "opacity-0 pointer-events-none"
-        }`}
-      />
-
-      {/* Drawer — mobile only, same nav content as the desktop sidebar */}
-      <aside
-        className={`md:hidden fixed top-0 right-0 h-full w-72 max-w-[80%] bg-white z-50 flex flex-col py-6 px-4 shadow-xl transition-transform duration-300 ease-in-out ${
-          sidebarOpen ? "translate-x-0" : "translate-x-full"
-        }`}
-      >
-        <div className="flex items-center justify-between mb-8">
-          <Logo />
-          <button
-            onClick={() => setSidebarOpen(false)}
-            aria-label="Close menu"
-            className="text-gray-400 hover:text-gray-700 p-1"
-          >
-            <CloseIcon />
-          </button>
-        </div>
-        <NavList onNavigate={() => setSidebarOpen(false)} />
-        <UserPanel user={user} onLogout={handleLogout} />
-      </aside>
-
-      {/* Main content — top padding on mobile clears the fixed top bar */}
-      <main className="flex-1 overflow-y-auto pt-14 md:pt-0">
+      <main id="main" className="mx-auto max-w-6xl px-4 py-6 sm:py-10">
         <Outlet />
       </main>
 
+      {/* Mobile bottom navigation: big thumb-friendly targets */}
+      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 border-t border-stone-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+        <div className="grid grid-cols-3">
+          {LINKS.map(({ to, label, icon: Icon }) => (
+            <NavLink key={to} to={to}
+              className={({ isActive }) => `flex min-h-[64px] flex-col items-center justify-center gap-1 text-xs font-semibold ${isActive ? 'text-forest-700' : 'text-stone-500'}`}>
+              {({ isActive }) => (
+                <>
+                  <span className={`grid h-8 w-14 place-items-center rounded-full transition ${isActive ? 'bg-forest-100' : ''}`}>
+                    <Icon className="h-6 w-6" aria-hidden="true" />
+                  </span>
+                  {label}
+                </>
+              )}
+            </NavLink>
+          ))}
+        </div>
+      </nav>
     </div>
   );
 }

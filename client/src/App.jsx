@@ -1,40 +1,46 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider, useAuth } from './context/AuthContext';
-import Layout from './components/Layout';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import Dashboard from './pages/Dashboard';
-import Chatbot from './pages/Chatbot';
-import Advisor from './pages/Advisor';
-import DiseaseDetector from './pages/DiseaseDetector';
-import MandiPrices from './pages/MandiPrices';
-import WeatherAdvisor from './pages/WeatherAdvisor';
-import AddCrop from './pages/AddCrop';
+import { lazy, Suspense } from 'react';
+import { Routes, Route } from 'react-router-dom';
+import Layout from './components/Layout.jsx';
+import { ProtectedRoute, PublicOnlyRoute } from './components/RouteGuards.jsx';
+import Landing from './pages/Landing.jsx';
+import { Login, Register } from './pages/Auth.jsx';
+import NotFound from './pages/NotFound.jsx';
+import { Skeleton } from './components/ui.jsx';
 
-const ProtectedRoute = ({ children }) => {
-  const { user, loading } = useAuth();
-  if (loading) return <div className="flex items-center justify-center min-h-screen"><div className="text-green-600 text-lg">Loading FarmSense...</div></div>;
-  return user ? children : <Navigate to="/login" replace />;
-};
+// Logged-in pages load on demand (Dashboard pulls in the chart library).
+const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
+const NewScan = lazy(() => import('./pages/NewScan.jsx'));
+const ScanResult = lazy(() => import('./pages/ScanResult.jsx'));
+const History = lazy(() => import('./pages/History.jsx'));
+
+const PageFallback = () => (
+  <div className="space-y-4" aria-busy="true">
+    <Skeleton className="h-9 w-56" />
+    <Skeleton className="h-64 w-full" />
+  </div>
+);
 
 export default function App() {
   return (
-    <AuthProvider>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-          <Route path="/" element={<ProtectedRoute><Layout /></ProtectedRoute>}>
-            <Route index element={<Dashboard />} />
-            <Route path="chat" element={<Chatbot />} />
-            <Route path="advisor" element={<Advisor />} />
-            <Route path="disease" element={<DiseaseDetector />} />
-            <Route path="prices" element={<MandiPrices />} />
-            <Route path="weather" element={<WeatherAdvisor />} />
-            <Route path="add-crop" element={<AddCrop />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
-    </AuthProvider>
+    <Routes>
+      <Route path="/" element={<Landing />} />
+      <Route element={<PublicOnlyRoute />}>
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+      </Route>
+      <Route element={<ProtectedRoute />}>
+        <Route element={<Layout />}>
+          {[
+            ['/dashboard', <Dashboard key="d" />],
+            ['/scan', <NewScan key="n" />],
+            ['/scans/:id', <ScanResult key="r" />],
+            ['/history', <History key="h" />],
+          ].map(([path, el]) => (
+            <Route key={path} path={path} element={<Suspense fallback={<PageFallback />}>{el}</Suspense>} />
+          ))}
+        </Route>
+      </Route>
+      <Route path="*" element={<NotFound />} />
+    </Routes>
   );
 }

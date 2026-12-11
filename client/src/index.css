@@ -1,11 +1,19 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:wght@400;500&family=DM+Sans:wght@400;500&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
-  * { box-sizing: border-box; }
-  html { font-family: 'DM Sans', sans-serif; }
-  .font-serif { font-family: 'Fraunces', serif; }
+  html { -webkit-tap-highlight-color: transparent; }
+  h1, h2, h3 { text-wrap: balance; }
+  :focus-visible { outline-color: #16a34a; }
+}
+
+/* Subtle paper grain on the cream background */
+body {
+  background-image: radial-gradient(rgba(121, 85, 72, 0.06) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }

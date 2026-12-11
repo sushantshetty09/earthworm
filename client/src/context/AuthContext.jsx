@@ -1,57 +1,42 @@
-import { createContext, useContext, useState, useEffect } from 'react';
-import axios from 'axios';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { api, setUnauthorizedHandler, TOKEN_KEY } from '../api/client.js';
 
 const AuthContext = createContext(null);
-const API = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
-export const AuthProvider = ({ children }) => {
+export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [token, setToken] = useState(localStorage.getItem('farmsense_token'));
-  const [loading, setLoading] = useState(true);
+  const [checking, setChecking] = useState(() => Boolean(localStorage.getItem(TOKEN_KEY)));
 
-  useEffect(() => {
-    if (token) {
-      axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-      axios.get(`${API}/auth/me`)
-        .then(res => setUser(res.data.user))
-        .catch(() => logout())
-        .finally(() => setLoading(false));
-    } else {
-      setLoading(false);
-    }
+  const logout = useCallback(() => {
+    localStorage.removeItem(TOKEN_KEY);
+    setUser(null);
   }, []);
 
-  const login = async (phone, password) => {
-    const { data } = await axios.post(`${API}/auth/login`, { phone, password });
-    setToken(data.token);
+  useEffect(() => setUnauthorizedHandler(logout), [logout]);
+
+  // Restore the session on page load.
+  useEffect(() => {
+    if (!localStorage.getItem(TOKEN_KEY)) return;
+    api
+      .get('/auth/me')
+      .then((res) => setUser(res.data.data.user))
+      .catch((err) => {
+        if (err.response?.status === 401) logout();
+      })
+      .finally(() => setChecking(false));
+  }, [logout]);
+
+  const saveSession = (data) => {
+    localStorage.setItem(TOKEN_KEY, data.token);
     setUser(data.user);
-    localStorage.setItem('farmsense_token', data.token);
-    axios.defaults.headers.common['Authorization'] = `Bearer ${data.token}`;
-    return data;
   };
 
-  const register = async (formData) => {
-    const { data } = await axios.post(`${API}/auth/register`, formData);
-    setToken(data.token);
-    setUser(data.user);
-    localStorage.setItem('farmsense_token', data.token);
-    axios.defaults.headers.common['Authorization'] = `Bearer ${data.token}`;
-    return data;
-  };
+  const login = async (email, password) => saveSession((await api.post('/auth/login', { email, password })).data.data);
+  const register = async (name, email, password) =>
+    saveSession((await api.post('/auth/register', { name, email, password })).data.data);
 
-  const logout = () => {
-    setUser(null);
-    setToken(null);
-    localStorage.removeItem('farmsense_token');
-    delete axios.defaults.headers.common['Authorization'];
-  };
-
-  return (
-    <AuthContext.Provider value={{ user, token, loading, login, register, logout }}>
-      {children}
-    </AuthContext.Provider>
-  );
-};
+  const value = useMemo(() => ({ user, checking, login, register, logout }), [user, checking, logout]);
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
 
 export const useAuth = () => useContext(AuthContext);
-export { API };

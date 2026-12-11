@@ -1,32 +1,16 @@
 import mongoose from 'mongoose';
-import bcrypt from 'bcryptjs';
 
-const userSchema = new mongoose.Schema({
-  name: { type: String, required: true, trim: true },
-  phone: { type: String, required: true, unique: true },
-  password: { type: String, required: true },
-  location: {
-    state: { type: String, default: '' },
-    district: { type: String, default: '' },
-    village: { type: String, default: '' },
+const userSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true, trim: true, maxlength: 60 },
+    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    passwordHash: { type: String, required: true, select: false },
   },
-  coordinates: {
-    lat: { type: Number, default: null },
-    lon: { type: Number, default: null },
-  },
-  farmSize: { type: Number, default: 0 },
-  preferredLanguage: { type: String, default: 'en', enum: ['en', 'hi', 'mr', 'pa', 'te'] },
-  crops: [{ type: String }],
-}, { timestamps: true });
+  { timestamps: { createdAt: true, updatedAt: false } },
+);
 
-userSchema.pre('save', async function (next) {
-  if (!this.isModified('password')) return next();
-  this.password = await bcrypt.hash(this.password, 12);
-  next();
-});
-
-userSchema.methods.comparePassword = function (password) {
-  return bcrypt.compare(password, this.password);
+userSchema.methods.toJSON = function toJSON() {
+  return { id: this._id.toString(), name: this.name, email: this.email, createdAt: this.createdAt };
 };
 
-export default mongoose.model('User', userSchema);
+export const User = mongoose.model('User', userSchema);
