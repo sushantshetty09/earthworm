@@ -64,7 +64,7 @@ export default function Dashboard() {
     return (
       <>
         {header}
-        <EmptyState icon={Sprout} title="No scans yet" text="Scan your first leaf or fruit to see your crop health here."
+        <EmptyState icon={Sprout} title="No scans yet" text="Scan a plant, leaf, fruit, or vegetable to see its health here."
           action={<ButtonLink to="/scan">Scan a plant</ButtonLink>} />
       </>
     );

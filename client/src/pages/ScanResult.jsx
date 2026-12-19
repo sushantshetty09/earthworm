@@ -3,11 +3,12 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { AlertCircle, ArrowLeft, Info, Leaf, ScanLine, ShieldCheck, Stethoscope, Trash2 } from 'lucide-react';
 import { Button, ButtonLink, Card, ConfidenceBar, ErrorState, Skeleton, StatusBadge } from '../components/ui.jsx';
 import ConfirmModal from '../components/ConfirmModal.jsx';
+import InfectionViewer from '../components/InfectionViewer.jsx';
 import { useApi } from '../hooks/useApi.js';
 import { api, errorMessage } from '../api/client.js';
 import { formatDateTime } from '../lib/format.js';
 
-const PHOTO_TIPS = ['Take the photo in good daylight', 'Move close so one leaf or fruit fills the photo', 'Hold steady so the photo is not blurry', 'Use a plain background if you can'];
+const PHOTO_TIPS = ['Take the photo in good daylight', 'Move close so one plant, leaf, fruit, or vegetable fills the photo', 'Hold steady so the photo is not blurry', 'Use a plain background if you can'];
 const SEVERITY = { mild: 'Mild', moderate: 'Moderate', severe: 'Severe' };
 
 function List({ items, empty = 'No information available.' }) {
@@ -110,6 +111,8 @@ export default function ScanResult() {
   if (!scan) return <ErrorState message={fetched.error || 'Scan not found'} onRetry={fetched.retry} />;
 
   const uncertain = scan.status === 'uncertain';
+  const unsupportedSubject = scan.isPlant === false;
+  const hasInfectionMap = scan.isPlant === true && scan.status === 'diseased' && Boolean(scan.infectedRegions?.length);
 
   return (
     <div>
@@ -119,7 +122,11 @@ export default function ScanResult() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1.1fr]">
         <div className="lg:sticky lg:top-24 lg:self-start">
-          <img src={scan.imageUrl} alt={`Scanned ${scan.crop}`} className="aspect-[4/3] w-full rounded-lg bg-stone-100 object-cover" />
+          {hasInfectionMap ? (
+            <InfectionViewer scan={scan} />
+          ) : (
+            <img src={scan.imageUrl} alt={`Scanned ${scan.crop}`} className="aspect-[4/3] w-full rounded-lg bg-stone-100 object-cover" />
+          )}
           <p className="mt-2 text-sm text-stone-500">Scanned on {formatDateTime(scan.createdAt)}</p>
         </div>
 
@@ -127,16 +134,23 @@ export default function ScanResult() {
           <Card className="p-5 sm:p-6">
             <div className="flex flex-wrap items-center gap-2">
               <StatusBadge status={scan.status} />
-              {SEVERITY[scan.severity] && (
+              {!unsupportedSubject && SEVERITY[scan.severity] && (
                 <span className="rounded-full bg-stone-100 px-3 py-1 text-sm font-medium text-stone-700">Severity: {SEVERITY[scan.severity]}</span>
+              )}
+              {hasInfectionMap && scan.infectedAreaPercent > 0 && (
+                <span className="rounded-full bg-red-50 px-3 py-1 text-sm font-medium text-red-700 ring-1 ring-inset ring-red-200">
+                  Infected area: ~{scan.infectedAreaPercent}%
+                </span>
               )}
             </div>
             <p className="mt-4 text-sm font-semibold uppercase tracking-wide text-earth-500">{scan.crop}</p>
-            <h1 className="font-display text-3xl font-bold text-stone-900">{uncertain ? 'We are not sure' : scan.diseaseName}</h1>
+            <h1 className="font-display text-3xl font-bold text-stone-900">
+              {unsupportedSubject ? 'Unsupported photo' : uncertain ? 'We are not sure' : scan.diseaseName}
+            </h1>
             {scan.description && <p className="mt-3 text-stone-700">{scan.description}</p>}
             <div className="mt-5"><ConfidenceBar value={scan.confidence} status={scan.status} /></div>
 
-            {scan.top3?.length > 0 && (
+            {!unsupportedSubject && scan.top3?.length > 0 && (
               <div className="mt-6">
                 <h2 className="text-sm font-semibold text-stone-700">Top 3 possibilities</h2>
                 <ol className="mt-2 divide-y divide-stone-100 rounded-xl ring-1 ring-stone-200">
@@ -151,7 +165,17 @@ export default function ScanResult() {
             )}
           </Card>
 
-          {uncertain ? (
+          {unsupportedSubject ? (
+            <Card className="border-l-4 border-amber-500 p-5 sm:p-6">
+              <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-stone-900">
+                <AlertCircle className="h-5 w-5 text-amber-600" aria-hidden="true" /> Please upload a plant, leaf, fruit, or vegetable photo
+              </h2>
+              <p className="mt-2 text-stone-700">
+                We could not identify a plant or produce item in this photo, so no disease analysis, infected area, or heatmap was shown.
+              </p>
+              <ul className="mt-3 space-y-2 text-stone-700">{PHOTO_TIPS.map((t) => <li key={t}>• {t}</li>)}</ul>
+            </Card>
+          ) : uncertain ? (
             <Card className="border-l-4 border-amber-500 p-5 sm:p-6">
               <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-stone-900">
                 <AlertCircle className="h-5 w-5 text-amber-600" aria-hidden="true" /> Please try a clearer photo

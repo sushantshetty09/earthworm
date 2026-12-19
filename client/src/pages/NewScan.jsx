@@ -11,7 +11,7 @@ const TABS = [
   { id: 'camera', label: 'Camera', icon: Camera },
 ];
 
-const TIPS = ['Use daylight, avoid dark shade', 'Get close to one leaf or fruit', 'Keep the phone steady so it is sharp', 'A plain background works best'];
+const TIPS = ['Use daylight, avoid dark shade', 'Get close to one leaf, fruit, or vegetable', 'Keep the phone steady so it is sharp', 'A plain background works best'];
 
 function DropZone({ onFile }) {
   const inputRef = useRef(null);
@@ -109,7 +109,7 @@ export default function NewScan() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <PageTitle title="Check a plant" subtitle="Take a photo of one leaf or fruit, or choose one from your phone." />
+      <PageTitle title="Check a plant or produce" subtitle="Take a photo of a plant, leaf, fruit, or vegetable, or choose one from your phone." />
       <Card className="p-4 sm:p-6">
         {progress !== null ? (
           <Analyzing preview={preview} progress={progress} />

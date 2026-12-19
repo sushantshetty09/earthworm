@@ -9,7 +9,10 @@ vi.mock('../services/storage.service.js', () => ({
 }));
 vi.mock('../services/ai.service.js', () => ({
   analyzeImage: vi.fn(async () => ({
+    isPlant: true,
     status: 'diseased', crop: 'Tomato', diseaseName: 'Late Blight', confidence: 91, severity: 'moderate',
+    infectedAreaPercent: 28,
+    infectedRegions: [{ x: 15, y: 20, width: 30, height: 25, intensity: 82, label: 'Dark spot' }],
     description: 'Fungal-like disease', symptoms: ['Dark spots'], prevention: ['Space plants'],
     treatment: { organic: ['Copper spray'], chemical: ['Fungicide'] }, top3: [{ name: 'Late Blight', confidence: 91 }],
   })),
@@ -94,7 +97,10 @@ describe('scans', () => {
     const res = await request(app).post('/api/scans').set('Authorization', `Bearer ${token}`)
       .attach('image', JPEG, { filename: 'leaf.jpg', contentType: 'image/jpeg' });
     expect(res.status).toBe(201);
+    expect(res.body.data.scan.isPlant).toBe(true);
     expect(res.body.data.scan.diseaseName).toBe('Late Blight');
+    expect(res.body.data.scan.infectedAreaPercent).toBe(28);
+    expect(res.body.data.scan.infectedRegions).toHaveLength(1);
     expect(res.body.data.scan.cloudinaryPublicId).toBeUndefined();
     scanId = res.body.data.scan.id;
   });

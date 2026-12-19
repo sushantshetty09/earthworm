@@ -77,7 +77,7 @@ export default function CameraCapture({ onCapture }) {
         {status === 'starting' && <p className="absolute inset-0 grid place-items-center text-white/80">Starting camera…</p>}
         <div className="pointer-events-none absolute inset-8 rounded-lg border-2 border-dashed border-white/60" aria-hidden="true" />
       </div>
-      <p className="mt-3 text-center text-sm text-stone-600">Fill the frame with one leaf or fruit.</p>
+      <p className="mt-3 text-center text-sm text-stone-600">Fill the frame with a plant, leaf, fruit, or vegetable.</p>
       <Button className="mt-4 w-full text-lg" onClick={capture} disabled={status !== 'ready'}>
         <Camera className="h-5 w-5" aria-hidden="true" /> Take photo
       </Button>
